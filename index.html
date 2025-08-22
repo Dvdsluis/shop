@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ShopEase — Mockup & Architecture</title>
+  <meta name="description" content="ShopEase mock brand demo with interactive architecture diagram." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect x=%226%22 y=%2214%22 width=%2252%22 height=%2244%22 rx=%2210%22 fill=%22%23fff%22 stroke=%22%2334d399%22 stroke-width=%223%22/></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <style>html, body { height: 100%; }</style>
+</head>
+<body class="bg-zinc-100">
+  <div id="root"></div>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script type="text/babel" data-presets="env,react" data-plugins="proposal-optional-chaining,proposal-nullish-coalescing-operator">
+    const { useMemo, useRef, useState } = React;
+    function ShopEaseIcon({ className = 'w-9 h-9' }) {
+      return (
+        <svg viewBox="0 0 64 64" fill="none" className={className} aria-label="ShopEase icon">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#34d399" />
+              <stop offset="100%" stopColor="#4f46e5" />
+            </linearGradient>
+          </defs>
+          <rect x="6" y="14" width="52" height="44" rx="10" stroke="url(#g)" strokeWidth="3" />
+          <path d="M20 22c0-6 6-10 12-10s12 4 12 10" stroke="url(#g)" strokeWidth="3" strokeLinecap="round"/>
+          <path d="M23 40c2 4 8 4 11 2 3-2 3-6-2-7l-8-2c-6-2-5-9 1-11 6-2 12 0 14 4" stroke="#111827" strokeOpacity="0.9" strokeWidth="4" strokeLinecap="round" fill="none" />
+        </svg>
+      );
+    }
+    function Badge({ children }) {
+      return (<span className="inline-flex items-center gap-1 rounded-full bg-zinc-900/5 dark:bg-white/10 px-3 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-200 ring-1 ring-zinc-900/10 dark:ring-white/10">{children}</span>);
+    }
+    function CategoryChip({ label, tone }) {
+      const toneMap = { sky: 'bg-sky-100 text-sky-700 ring-sky-600/20', amber: 'bg-amber-100 text-amber-800 ring-amber-600/20', violet: 'bg-violet-100 text-violet-800 ring-violet-600/20', };
+      return (<span className={`px-3 py-1 rounded-full text-xs font-semibold ring-1 \${toneMap[tone]}`}>{label}</span>);
+    }
+    function Card({ children, className = '' }) {
+      return (<div className={`rounded-2xl shadow-sm ring-1 ring-zinc-900/10 dark:ring-white/10 bg-white/80 dark:bg-zinc-900/80 backdrop-blur \${className}`}>{children}</div>);
+    }
+    function PhoneFrame({ children }) {
+      return (<div className="relative w-[260px] h-[520px] rounded-[32px] ring-1 ring-zinc-900/10 dark:ring-white/10 bg-white dark:bg-zinc-900 p-3"><div className="absolute left-1/2 -translate-x-1/2 -top-2 w-24 h-6 bg-zinc-800/80 rounded-b-2xl" /><div className="h-full w-full overflow-hidden rounded-2xl bg-zinc-50 dark:bg-zinc-800">{children}</div></div>);
+    }
+    function ProductCard({ title, price, tag }) {
+      return (<Card className="p-3"><div className="aspect-[4/3] rounded-xl bg-gradient-to-br from-indigo-100 to-emerald-100 dark:from-indigo-900/40 dark:to-emerald-900/30 grid place-items-center text-zinc-700 dark:text-zinc-200 text-sm"><span className="font-semibold">{title}</span></div><div className="mt-3 flex items-center justify-between"><div className="flex items-center gap-2">{tag && <Badge>{tag}</Badge>}<span className="text-zinc-500 text-sm">{price}</span></div><button className="rounded-lg px-3 py-1.5 bg-indigo-600 text-white text-sm hover:bg-indigo-700 active:translate-y-px">Add</button></div></Card>);
+    }
+    function ArchitectureSection() {
+      const [tab, setTab] = useState('interactive');
+      const [imgUrl, setImgUrl] = useState('');
+      const svgRef = useRef(null);
+      const [showAKS, setShowAKS] = useState(true);
+      const [mode, setMode] = useState('enterprise');
+      function onUpload(e) { const f = e.target.files?.[0]; if (!f) return; const url = URL.createObjectURL(f); setImgUrl(url); }
+      function downloadSvgAsPng() {
+        const svg = svgRef.current; if (!svg) return;
+        const s = new XMLSerializer().serializeToString(svg);
+        const blob = new Blob([s], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => { const canvas = document.createElement('canvas'); canvas.width = img.width * 2; canvas.height = img.height * 2; const ctx = canvas.getContext('2d'); ctx.scale(2, 2); ctx.drawImage(img, 0, 0); canvas.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `shopease-architecture-\${mode}.png`; a.click(); URL.revokeObjectURL(url); }); };
+        img.src = url;
+      }
+      const TabBtn = ({ id, children }) => (<button onClick={() => setTab(id)} className={`px-3 py-1.5 text-sm rounded-xl ring-1 ring-zinc-900/10 dark:ring-white/10 \${tab===id ? 'bg-indigo-600 text-white' : 'bg-white/70 dark:bg-zinc-900/60'}`}>{children}</button>);
+      const isEnterprise = mode === 'enterprise';
+      return (
+        <Card className="p-5">
+          <div className="flex items-center gap-2">
+            <TabBtn id="diagram">Diagram</TabBtn>
+            <TabBtn id="interactive">Interactive</TabBtn>
+            <TabBtn id="legend">Legend</TabBtn>
+            <div className="ml-auto flex flex-wrap items-center gap-3 text-xs">
+              {tab === 'interactive' && (<>
+                <div className="inline-flex items-center gap-2">
+                  <span className="font-medium">Mode:</span>
+                  <label className="inline-flex items-center gap-1">
+                    <input type="radio" name="mode" value="enterprise" checked={isEnterprise} onChange={()=>setMode('enterprise')} />
+                    Enterprise (global)
+                  </label>
+                  <label className="inline-flex items-center gap-1">
+                    <input type="radio" name="mode" value="starter" checked={!isEnterprise} onChange={()=>setMode('starter')} />
+                    Starter (NL‑only)
+                  </label>
+                </div>
+                <label className="inline-flex items-center gap-2">
+                  <input type="checkbox" checked={showAKS} onChange={(e)=>setShowAKS(e.target.checked)} />
+                  Show AKS (optional)
+                </label>
+                <button onClick={downloadSvgAsPng} className="px-3 py-1.5 rounded-lg bg-emerald-500 text-white">Export PNG</button>
+              </>)}
+              {tab === 'diagram' && (<>
+                <label className="cursor-pointer px-3 py-1.5 rounded-lg ring-1 ring-zinc-900/10 dark:ring-white/10">Upload image
+                  <input className="hidden" type="file" accept="image/*,.svg" onChange={onUpload} />
+                </label>
+                {imgUrl && <a className="px-3 py-1.5 rounded-lg bg-emerald-500 text-white" href={imgUrl} download>Download</a>}
+              </>)}
+            </div>
+          </div>
+          {tab === 'diagram' && (<div className="mt-4 grid place-items-center">
+            {imgUrl ? (<img src={imgUrl} alt="Architecture" className="max-w-full rounded-xl ring-1 ring-zinc-900/10" />) : (
+              <div className="w-full grid place-items-center rounded-xl ring-1 ring-zinc-900/10 dark:ring-white/10 bg-zinc-50 dark:bg-zinc-800 aspect-[3/1]">
+                <div className="text-center p-6 text-sm text-zinc-500">
+                  <div className="font-semibold text-zinc-700 dark:text-zinc-200">Upload your architecture image</div>
+                  <div>PNG/JPG/SVG — shown here for your presentation.</div>
+                </div>
+              </div>
+            )}
+          </div>)}
+          {tab === 'interactive' && (<div className="mt-4 overflow-auto">
+            <div className="min-w-[960px]">
+              <svg ref={svgRef} width="960" height="560" viewBox="0 0 960 560" className="rounded-xl ring-1 ring-zinc-900/10 bg-white dark:bg-zinc-900">
+                <defs>
+                  <marker id="arrow" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                    <path d="M0,0 L10,3 L0,6 Z" fill="#6366f1" />
+                  </marker>
+                  <linearGradient id="node" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#eef2ff" />
+                    <stop offset="100%" stopColor="#e6fffb" />
+                  </linearGradient>
+                </defs>
+                <rect x="30" y="50" rx="10" width="140" height="60" fill="url(#node)" stroke="#334155" />
+                <text x="100" y="75" textAnchor="middle" fontSize="12" fill="#0f172a">Client</text>
+                <text x="100" y="93" textAnchor="middle" fontSize="10" fill="#475569">OIDC + PKCE</text>
+                <rect x="200" y="50" rx="10" width="160" height="60" fill="#fff7ed" stroke="#7c2d12" />
+                <text x="280" y="75" textAnchor="middle" fontSize="12" fill="#0f172a">{isEnterprise ? 'Azure AD B2C' : 'Entra External ID (customers)'}</text>
+                <text x="280" y="93" textAnchor="middle" fontSize="10" fill="#78350f">{isEnterprise ? 'AuthN/AuthZ' : 'Per‑MAU pricing'}</text>
+                <rect x="390" y="50" rx="10" width="160" height="60" fill="#eef2ff" stroke="#3730a3" />
+                <text x="470" y="75" textAnchor="middle" fontSize="12" fill="#0f172a">{isEnterprise ? 'Azure Front Door' : 'Application Gateway (WAF v2)'}</text>
+                <text x="470" y="93" textAnchor="middle" fontSize="10" fill="#4c1d95">{isEnterprise ? 'WAF + CDN' : 'Optional WAF'}</text>
+                <rect x="580" y="50" rx="10" width="160" height="60" fill="#fff7db" stroke="#92400e" />
+                <text x="660" y="73" textAnchor="middle" fontSize="12" fill="#0f172a">{isEnterprise ? 'API Management' : 'APIM (Consumption) / Func Proxy'}</text>
+                <text x="660" y="92" textAnchor="middle" fontSize="10" fill="#7c2d12">{isEnterprise ? 'Policies / Throttle' : 'Lightweight gateway'}</text>
+                <rect x="770" y="50" rx="10" width="160" height="60" fill="#ecfdf5" stroke="#065f46" />
+                <text x="850" y="73" textAnchor="middle" fontSize="12" fill="#0f172a">{isEnterprise ? 'App Service (Pv3)' : 'App Service (S2/S3)'}</text>
+                <text x="850" y="92" textAnchor="middle" fontSize="10" fill="#064e3b">{isEnterprise ? 'VNet integration' : 'Cheaper plan'}</text>
+                <rect x="370" y="170" rx="10" width="180" height="60" fill="#e0f2fe" stroke="#075985" />
+                <text x="460" y="193" textAnchor="middle" fontSize="12" fill="#0f172a">{isEnterprise ? 'Azure SQL Hyperscale' : 'Azure SQL — General Purpose'}</text>
+                <text x="460" y="212" textAnchor="middle" fontSize="10" fill="#0c4a6e">{isEnterprise ? 'Failover group' : 'Serverless / autoscale'}</text>
+                <rect x="580" y="170" rx="10" width="160" height="60" fill="#f1f5b5" stroke="#4d7c0f" />
+                <text x="660" y="193" textAnchor="middle" fontSize="12" fill="#0f172a">{isEnterprise ? 'Cosmos DB' : 'Cosmos (serverless) / Table Storage'}</text>
+                <text x="660" y="212" textAnchor="middle" fontSize="10" fill="#365314">{isEnterprise ? 'Global read' : 'Pay‑per‑request'}</text>
+                <rect x="770" y="170" rx="10" width="160" height="60" fill="#ccf5fc" stroke="#0ea5b7" />
+                <text x="850" y="193" textAnchor="middle" fontSize="12" fill="#0f172a">Service Bus</text>
+                <text x="850" y="212" textAnchor="middle" fontSize="10" fill="#155e75">Queues/Topics</text>
+                <rect x="770" y="270" rx="10" width="160" height="60" fill="#dbeafe" stroke="#1e40af" />
+                <text x="850" y="293" textAnchor="middle" fontSize="12" fill="#0f172a">App Insights</text>
+                <text x="850" y="312" textAnchor="middle" fontSize="10" fill="#1e3a8a">Telemetry</text>
+                <rect x="580" y="270" rx="10" width="160" height="60" fill="#fecaca" stroke="#991b1b" />
+                <text x="660" y="293" textAnchor="middle" fontSize="12" fill="#0f172a">Redis Cache</text>
+                <text x="660" y="312" textAnchor="middle" fontSize="10" fill="#7f1d1d">Managed</text>
+                {showAKS && (<g>
+                  <rect x="370" y="270" rx="10" width="180" height="60" fill="#ecfdf5" stroke="#6b7280" strokeDasharray="6 4" />
+                  <text x="460" y="294" textAnchor="middle" fontSize="12" fill="#0f172a">AKS (optional)</text>
+                  <text x="460" y="313" textAnchor="middle" fontSize="10" fill="#475569">Sidecars / Jobs</text>
+                </g>)}
+                <rect x="770" y="350" rx="10" width="160" height="60" fill="#ecfdf5" stroke="#065f46" />
+                <text x="850" y="373" textAnchor="middle" fontSize="12" fill="#0f172a">Function App</text>
+                <text x="850" y="392" textAnchor="middle" fontSize="10" fill="#064e3b">Consumer / Jobs</text>
+                <rect x="60" y="435" rx="10" width="180" height="60" fill="#fef3c7" stroke="#92400e" />
+                <text x="150" y="458" textAnchor="middle" fontSize="12" fill="#0f172a">Key Vault</text>
+                <text x="150" y="477" textAnchor="middle" fontSize="10" fill="#78350f">Secrets / MI</text>
+                <rect x="270" y="435" rx="10" width="160" height="60" fill="#f1f5f9" stroke="#334155" />
+                <text x="350" y="458" textAnchor="middle" fontSize="12" fill="#0f172a">Storage Account</text>
+                <text x="350" y="477" textAnchor="middle" fontSize="10" fill="#475569">Functions state</text>
+                <rect x="480" y="435" rx="10" width="220" height="60" fill="#e0e6fc" stroke="#3730a3" />
+                <text x="590" y="458" textAnchor="middle" fontSize="12" fill="#0f172a">Private Endpoints</text>
+                <text x="590" y="477" textAnchor="middle" fontSize="10" fill="#4c1d95">+ Private DNS</text>
+                <rect x="730" y="435" rx="10" width="200" height="60" fill="#ecfdf5" stroke="#065f46" />
+                <text x="830" y="458" textAnchor="middle" fontSize="12" fill="#0f172a">App Configuration</text>
+                <text x="830" y="477" textAnchor="middle" fontSize="10" fill="#064e3b">Feature Flags</text>
+                <line x1="170" y1="80" x2="200" y2="80" stroke="#6366f1" strokeWidth="2" markerEnd="url(#arrow)"/>
+                <line x1="360" y1="80" x2="390" y2="80" stroke="#6366f1" strokeWidth="2" markerEnd="url(#arrow)"/>
+                <line x1="550" y1="80" x2="580" y2="80" stroke="#6366f1" strokeWidth="2" markerEnd="url(#arrow)"/>
+                <line x1="740" y1="80" x2="770" y2="80" stroke="#6366f1" strokeWidth="2" markerEnd="url(#arrow)"/>
+                <path d="M850 110 V150 H460 V170" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arrow)" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M850 110 V150 H660 V170" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arrow)" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M850 110 V150 H850 V170" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arrow)" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M850 110 V260 H660 V270" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arrow)" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M850 110 V260 H850 V270" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arrow)" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                {showAKS && <path d="M850 110 V260 H460 V270" stroke="#64748b" strokeWidth="1.5" markerEnd="url(#arrow)" fill="none" strokeLinecap="round" strokeLinejoin="round"/>}
+                <path d="M850 230 V350" stroke="#0ea5b7" strokeWidth="1.8" markerEnd="url(#arrow)" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M850 410 V440 H460 V230" stroke="#10b981" strokeWidth="1.5" markerEnd="url(#arrow)" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M850 110 V430 H240 V465" stroke="#a16207" strokeWidth="1.3" markerEnd="url(#arrow)" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M850 410 V465 H430" stroke="#334155" strokeWidth="1.3" markerEnd="url(#arrow)" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M460 230 V465 H480" stroke="#4f46e5" strokeWidth="1.3" strokeDasharray="6 4" markerEnd="url(#arrow)" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M660 230 V465 H480" stroke="#4f46e5" strokeWidth="1.3" strokeDasharray="6 4" markerEnd="url(#arrow)" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M850 230 V465 H480" stroke="#4f46e5" strokeWidth="1.3" strokeDasharray="6 4" markerEnd="url(#arrow)" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M660 330 V465 H480" stroke="#4f46e5" strokeWidth="1.3" strokeDasharray="6 4" markerEnd="url(#arrow)" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M850 110 V465 H930" stroke="#065f46" strokeWidth="1.3" markerEnd="url(#arrow)" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+                <text x="30" y="525" fontSize="11" fill="#475569">{isEnterprise
+                  ? 'Enterprise: Front Door origin groups • SQL failover groups • Cosmos multi-region • SB geo-recovery • Key Vault • Private Endpoints • App Config'
+                  : 'Starter (NL): App Gateway optional • SQL General Purpose (serverless) • Cosmos serverless/Table • APIM Consumption • Key Vault • Private Endpoints • App Config'}</text>
+              </svg>
+            </div>
+          </div>)}
+          {tab === 'legend' && (<div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="rounded-2xl ring-1 ring-zinc-900/10 p-4"><div className="font-semibold mb-2">Compute</div><div className="space-y-2 text-sm"><div className="flex items-center gap-2"><span className="inline-block w-3 h-3 rounded bg-emerald-200 ring-1 ring-emerald-600/30"/>App Service, Function App, AKS</div></div></div>
+            <div className="rounded-2xl ring-1 ring-zinc-900/10 p-4"><div className="font-semibold mb-2">Data</div><div className="space-y-2 text-sm"><div className="flex items-center gap-2"><span className="inline-block w-3 h-3 rounded bg-sky-100 ring-1 ring-sky-600/30"/>Azure SQL, Cosmos DB, Redis</div></div></div>
+            <div className="rounded-2xl ring-1 ring-zinc-900/10 p-4"><div className="font-semibold mb-2">Identity & Security</div><div className="space-y-2 text-sm"><div className="flex items-center gap-2"><span className="inline-block w-3 h-3 rounded bg-amber-100 ring-1 ring-amber-600/30"/>B2C / Entra External ID, WAF</div></div></div>
+            <div className="rounded-2xl ring-1 ring-zinc-900/10 p-4"><div className="font-semibold mb-2">Networking & Delivery</div><div className="space-y-2 text-sm"><div className="flex items-center gap-2"><span className="inline-block w-3 h-3 rounded bg-indigo-100 ring-1 ring-indigo-600/30"/>Front Door or App Gateway</div></div></div>
+            <div className="rounded-2xl ring-1 ring-zinc-900/10 p-4"><div className="font-semibold mb-2">Integration & Messaging</div><div className="space-y-2 text-sm"><div className="flex items-center gap-2"><span className="inline-block w-3 h-3 rounded bg-yellow-100 ring-1 ring-yellow-600/30"/>APIM / Functions Proxy, Service Bus</div></div></div>
+            <div className="rounded-2xl ring-1 ring-zinc-900/10 p-4"><div className="font-semibold mb-2">Monitoring</div><div className="space-y-2 text-sm"><div className="flex items-center gap-2"><span className="inline-block w-3 h-3 rounded bg-blue-100 ring-1 ring-blue-600/30"/>App Insights</div></div></div>
+          </div>)}
+        </Card>
+      );
+    }
+    function ShopEaseMockup() {
+      const [dark, setDark] = useState(true);
+      const year = useMemo(() => new Date().getFullYear(), []);
+      return (
+        <div className={dark ? 'dark' : ''}>
+          <div className="min-h-screen bg-gradient-to-b from-white to-zinc-100 dark:from-zinc-950 dark:to-zinc-900 text-zinc-900 dark:text-zinc-100">
+            <header className="sticky top-0 z-20 backdrop-blur bg-white/60 dark:bg-zinc-900/40 border-b border-zinc-900/10 dark:border-white/10">
+              <div className="mx-auto max-w-7xl px-6 py-3 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <ShopEaseIcon />
+                  <div className="font-extrabold tracking-tight text-lg">ShopEase</div>
+                  <span className="hidden md:inline text-xs text-zinc-500">— fast. scalable. secure.</span>
+                </div>
+                <nav className="hidden md:flex items-center gap-2 text-sm">
+                  {['products','app','story','architecture'].map((id, i) => (
+                    <button key={id} onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="px-3 py-1.5 rounded-lg hover:bg-white/60 dark:hover:bg-white/10">{['Products','App','Our Story','Architecture'][i]}</button>
+                  ))}
+                </nav>
+                <div className="flex items-center gap-3">
+                  <button onClick={() => setDark((d) => !d)} className="rounded-lg ring-1 ring-zinc-900/10 dark:ring-white/10 px-3 py-1.5 text-sm">{dark ? 'Light' : 'Dark'}</button>
+                  <button className="hidden sm:inline rounded-lg px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-sm">Get the App</button>
+                </div>
+              </div>
+            </header>
+            <section className="mx-auto max-w-7xl px-6 pt-12 pb-10 md:pt-16 md:pb-14">
+              <div className="grid md:grid-cols-2 gap-8 items-center">
+                <div>
+                  <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/20 px-3 py-1 text-xs mb-3"><span>New</span><span>1‑click checkout</span></div>
+                  <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">Scale‑ready e‑commerce that customers actually enjoy</h1>
+                  <p className="mt-4 text-zinc-600 dark:text-zinc-300 max-w-prose">ShopEase blends a lightning‑fast storefront with battle‑tested checkout, built on a cloud architecture that scales without drama. Your brand, your rules — zero ops headaches.</p>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <button className="rounded-xl px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium">Start shopping</button>
+                    <button className="rounded-xl px-5 py-3 ring-1 ring-zinc-900/10 dark:ring-white/10">Explore features</button>
+                    <div className="flex items-center gap-2 text-xs">
+                      <CategoryChip label="Fast" tone="sky" /><CategoryChip label="Secure" tone="violet" /><CategoryChip label="Global" tone="amber" />
+                    </div>
+                  </div>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <Card className="p-5">
+                    <div className="text-sm font-semibold mb-3">Top picks</div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <ProductCard title="Smart Headphones" price="€129" tag="In stock" />
+                      <ProductCard title="Running Shoes" price="€89" tag="-20%" />
+                      <ProductCard title="Coffee Maker" price="€59" />
+                      <ProductCard title="Desk Lamp" price="€39" />
+                    </div>
+                  </Card>
+                  <Card className="p-5 grid place-items-center">
+                    <div className="text-center"><ShopEaseIcon className="w-14 h-14 mx-auto" /><div className="mt-3 font-semibold">Trusted by 2M+ shoppers</div><p className="text-sm text-zinc-500 mt-1">97.8% 5‑star checkout experience</p></div>
+                  </Card>
+                </div>
+              </div>
+            </section>
+            <section id="products" className="mx-auto max-w-7xl px-6 pb-12">
+              <div className="flex items-end justify-between mb-4"><h2 className="text-xl md:text-2xl font-bold">Trending now</h2><button className="text-sm text-indigo-600 hover:underline" type="button">View all</button></div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[['Noise‑cancel Buds','€109','New'],['Minimal Backpack','€79','Hot'],['Leather Wallet','€49',''],['Cycling Jersey','€69','Limited'],['Smartwatch','€149','New'],['Espresso Cups','€19','']].map(([t,p,tag],i)=>(<ProductCard key={i} title={t} price={p} tag={tag}/>))}</div>
+            </section>
+            <section id="app" className="mx-auto max-w-7xl px-6 py-12">
+              <div className="grid lg:grid-cols-2 gap-10 items-center">
+                <div className="flex gap-6 justify-center">
+                  <PhoneFrame><div className="p-3"><div className="flex items-center gap-2"><ShopEaseIcon className="w-6 h-6" /><div className="font-semibold">ShopEase</div></div><div className="mt-3 grid gap-2">{['Bestsellers','New arrivals','Home & Living','Sports'].map((t,i)=>(<div key={i} className="rounded-xl p-3 bg-white ring-1 ring-zinc-900/10 text-sm text-zinc-700">{t}</div>))}</div></div></PhoneFrame>
+                  <PhoneFrame><div className="p-3"><div className="rounded-xl overflow-hidden ring-1 ring-zinc-900/10"><div className="h-28 bg-gradient-to-br from-indigo-200 to-emerald-200" /><div className="p-3"><div className="font-semibold">Smart Headphones</div><div className="text-sm text-zinc-500">Wireless • 30h battery</div><div className="mt-2 flex items-center justify-between"><span>€129</span><button className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs">Add to cart</button></div></div></div><div className="mt-3 rounded-xl bg-white ring-1 ring-zinc-900/10 p-3"><div className="flex items-center justify-between"><div className="font-semibold">Cart</div><span className="text-sm text-zinc-500">2 items</span></div><div className="mt-2 text-sm text-zinc-600">Free shipping over €50</div><button className="mt-3 w-full rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white py-2 text-sm">Checkout</button></div></div></PhoneFrame>
+                </div>
+                <div>
+                  <h3 className="text-xl md:text-2xl font-bold">A mobile app that feels instant</h3>
+                  <p className="mt-3 text-zinc-600 dark:text-zinc-300 max-w-prose">Offline‑first browsing, personalized deals, and a checkout that remembers your preferences (securely). Push notifications are rate‑limited and respectful — conversion without spam.</p>
+                  <ul className="mt-4 grid gap-2 text-sm text-zinc-600 dark:text-zinc-300"><li>• One‑tap Apple/Google Pay</li><li>• Real‑time inventory and delivery ETAs</li><li>• Privacy by design — consent & data export built‑in</li></ul>
+                </div>
+              </div>
+            </section>
+            <section id="story" className="mx-auto max-w-5xl px-6 py-12">
+              <Card className="p-6"><div className="flex items-center gap-3"><ShopEaseIcon /><h3 className="text-xl md:text-2xl font-bold">The ShopEase story</h3></div>
+              <p className="mt-4 text-zinc-700 dark:text-zinc-200 leading-relaxed">Born from a scrappy garage brand in 2015, ShopEase kept crashing every Black Friday — until we rebuilt it to scale globally. Today, ShopEase delivers a premium shopping experience powered by a cloud architecture that shrugs at traffic spikes, respects customer privacy, and keeps operations lean.</p>
+              <div className="mt-4 grid md:grid-cols-3 gap-3 text-sm"><div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300">97.8% 5‑star checkout</div><div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-300"><span className="font-semibold"><span className="align-middle">&lt;100ms</span></span> median API</div><div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300">Zero P1s during last 4 launches</div></div></Card>
+            </section>
+            <section id="architecture" className="mx-auto max-w-7xl px-6 pb-16">
+              <Card className="p-5">
+                <div className="flex flex-wrap items-center gap-2 text-sm"><Badge>Azure Front Door</Badge><Badge>Azure AD B2C</Badge><Badge>API Management</Badge><Badge>App Service Premium v3</Badge><Badge>Azure SQL Hyperscale</Badge><Badge>Redis Cache</Badge><Badge>Service Bus</Badge><Badge>App Insights</Badge><Badge>Optional AKS</Badge></div>
+                <p className="mt-3 text-xs text-zinc-500">High availability, multi‑region active‑active, private networking, managed secrets, and DDoS protection as default. Build for Day‑1 simplicity, Day‑365 scale.</p>
+              </Card>
+              <div className="mt-4"><ArchitectureSection /></div>
+              <div className="mt-6 text-xs text-zinc-500">© {year} ShopEase — mock brand for demo.</div>
+            </section>
+            <section className="mx-auto max-w-5xl px-6 pb-16">
+              <details className="rounded-xl ring-1 ring-zinc-900/10 dark:ring-white/10 p-4"><summary className="cursor-pointer font-semibold">Need the standalone SVG logo?</summary>
+                <pre className="mt-3 text-xs overflow-auto whitespace-pre-wrap bg-zinc-950/80 text-zinc-100 p-3 rounded-lg">{String.raw`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#4f46e5" />
+    </linearGradient>
+  </defs>
+  <rect x="6" y="14" width="52" height="44" rx="10" stroke="url(#g)" stroke-width="3" />
+  <path d="M20 22c0-6 6-10 12-10s12 4 12 10" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M23 40c2 4 8 4 11 2 3-2 3-6-2-7l-8-2c-6-2-5-9 1-11 6-2 12 0 14 4" stroke="#111827" stroke-opacity="0.9" stroke-width="4" stroke-linecap="round" fill="none" />
+</svg>`}</pre>
+              </details>
+            </section>
+          </div>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById("root")).render(<ShopEaseMockup />);
+  </script>
+</body>
+</html>
